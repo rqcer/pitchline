@@ -5,7 +5,8 @@ Pitchline separates the singer from the music, maps the original melody note by 
 lyrics word by word. Then it listens while you sing and shows, live, how close you are to each note.
 After every take you get a score, coaching notes and a plan for what to practise next.
 
-Everything runs on your Mac. Your voice and recordings never leave it.
+Everything runs on your Mac. Your voice and recordings never leave it. There's also an experimental
+[Windows version](#windows-experimental) that runs in your browser.
 
 ![Practice screen: your pitch line over the song's melody, with a live tuner and lyrics](docs/practice-screen.png)
 
@@ -31,7 +32,7 @@ Everything runs on your Mac. Your voice and recordings never leave it.
 
 - A Mac with Apple Silicon running macOS 26 (Tahoe) or later. It was built and tested on an M5 Pro.
   Older macOS versions may run it, but the speech-recognition and monitoring helpers need macOS 26.
-- **Python 3.10 or newer**, tested with 3.14: `brew install python@3.14`
+- **Python 3.13 or newer**, tested with 3.14: `brew install python@3.14`
 - **Node.js** to build the desktop app, tested with Node 26: `brew install node`
 - **Xcode Command Line Tools** to build the two small Swift helpers: `xcode-select --install`
 - **FFmpeg** to read MP3, M4A and other formats: `brew install ffmpeg`
@@ -99,6 +100,45 @@ The first song you prepare downloads the models Pitchline needs into
 - a word aligner (MMS, 1.3 GB).
 
 Preparing a song takes a few minutes, and the song's card shows the progress.
+
+## Windows (experimental)
+
+Pitchline runs on Windows in your browser. It hasn't been tested on a Windows PC yet, so expect rough
+edges.
+
+**You need:**
+- Windows 10 or 11, 64-bit.
+- **Python 3.13 or newer** from <https://www.python.org/downloads/windows/>. The installer's defaults
+  are fine. They include the `py` launcher that `run.cmd` uses.
+- **FFmpeg**, to read MP3 and M4A files: `winget install Gyan.FFmpeg`
+- **Git**, to get the code: `winget install Git.Git`. You can also download the code as a ZIP from
+  GitHub.
+- About 8 GB of free disk space.
+- Optionally, an **NVIDIA graphics card**, which makes preparing songs much faster. Keep its driver up
+  to date, because the launcher installs PyTorch's CUDA 13.2 build for it.
+
+**Run it:** double-click **`run.cmd`** in the project folder, or run `py run.py` in a terminal. The
+first run creates a Python environment in `.venv` and installs the audio engine. That takes a few
+minutes, or longer with an NVIDIA card, because its PyTorch build is about 3 GB. Then your browser
+opens Pitchline. To stop it, close the black window or press Ctrl+C in it.
+
+**Options** go after the command, for example `run.cmd --cpu`:
+- `--cpu` skips the NVIDIA build;
+- `--reinstall` sets the environment up again from scratch;
+- `--port 8790` uses another port;
+- `--dry-run` shows what would happen without changing anything.
+
+To use another CUDA build of PyTorch, set `PITCHLINE_TORCH_INDEX` to its index URL.
+
+**What's different on Windows:**
+- There's no desktop app. Pitchline runs in Chrome or Edge.
+- Lyrics are timed by Whisper and the word aligner, because Apple's on-device speech recognition is
+  Mac-only.
+- You hear yourself through your mic's own headphone jack. The low-latency "Mac's jack" monitor is
+  Mac-only.
+- YouTube import isn't supported.
+- Without an NVIDIA card, the engine runs on the processor, so preparing a song takes much longer.
+- Your library and settings live in `%LOCALAPPDATA%\Pitchline\data`.
 
 ## Connect Spotify (optional, about 2 minutes)
 
@@ -181,8 +221,9 @@ Apple Music subscription downloads are copy-protected and can't be used. iTunes 
 
 ## Your data
 
-Your library, takes and settings live in `~/Library/Application Support/Pitchline`. To open the
-folder, choose **File → Show Data Folder**. To see the logs, choose **File → Show Logs**.
+Your library, takes and settings live in `~/Library/Application Support/Pitchline`, or
+`%LOCALAPPDATA%\Pitchline` on Windows. In the Mac app, choose **File → Show Data Folder** to open the
+folder, or **File → Show Logs** to see the logs.
 
 Pitchline goes online only for these things:
 - downloading the models, once;
@@ -195,6 +236,8 @@ Microphone audio and take recordings stay on your Mac.
 ## For developers
 
 ```
+run.sh               start the browser version on a Mac
+run.cmd, run.py      start it on Windows (run.py also works on a Mac or Linux)
 backend/pitchline/   the audio engine: Python, FastAPI on 127.0.0.1:8765
   pipeline.py        decode → separate → melody → lyrics and word timing → notes → key and tempo
   separation.py      Mel-Band RoFormer (roformer.py), with Demucs as a fallback

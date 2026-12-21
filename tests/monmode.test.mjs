@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
-import { forgetOutput, normMonMode, rememberOutput, startFailure, takeOutput, watchStep, PREV_OUT_KEY, SPEAKERS_MSG } from '../web/js/monmode.js';
+import { forgetOutput, normMonMode, rememberOutput, startFailure, takeOutput, watchStep, ON_MAC, PREV_OUT_KEY, SPEAKERS_MSG } from '../web/js/monmode.js';
 
-assert.equal(normMonMode('app'), 'mac');
-assert.equal(normMonMode('mac'), 'mac');
-assert.equal(normMonMode('jack'), 'jack');
-assert.equal(normMonMode(undefined), 'jack');
+assert.equal(typeof ON_MAC, 'boolean');
+assert.equal(normMonMode('app', true), 'mac');
+assert.equal(normMonMode('mac', true), 'mac');
+assert.equal(normMonMode('jack', true), 'jack');
+assert.equal(normMonMode(undefined, true), 'jack');
+// Off a Mac (Windows) there's no native monitor: every saved choice means the mic's own jack.
+assert.equal(normMonMode('mac', false), 'jack');
+assert.equal(normMonMode('app', false), 'jack');
+assert.equal(normMonMode('native', false), 'jack');
+assert.equal(normMonMode('jack', false), 'jack');
 assert.equal(startFailure({ status: 409, state: { code: 'speakers' }, message: 'x' }), SPEAKERS_MSG);
 assert.equal(startFailure({ message: 'boom' }), 'boom');
 

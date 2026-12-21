@@ -15,6 +15,8 @@ from . import APP_NAME
 def default_home() -> Path:
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / APP_NAME
+    if sys.platform == "win32":  # %LOCALAPPDATA%\Pitchline: big, machine-local files (models, stems) don't roam
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / APP_NAME
     base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return Path(base) / APP_NAME.lower()
 
