@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Pitchline</title>
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <div class="drag"></div>
+  <main>
+    <div class="logo"><span></span><span></span><span></span><span></span></div>
+    <h1>Pitchline</h1>
+    <p class="tag">Getting your vocal studio ready</p>
+    <ol class="steps" id="steps">
+      <li data-stage="python"><i></i><span>Find Python</span></li>
+      <li data-stage="install"><i></i><span>Install the audio engine <em>(first launch only)</em></span></li>
+      <li data-stage="start"><i></i><span>Start the engine</span></li>
+      <li data-stage="model"><i></i><span>Download the vocal-splitting model <em>(first launch only)</em></span></li>
+    </ol>
+    <div class="bar" id="bar"><div></div></div>
+    <p class="msg" id="msg">Starting…</p>
+    <p class="detail" id="detail"></p>
+    <section class="error hidden" id="error">
+      <h2 id="err-title">Something went wrong</h2>
+      <p id="err-help"></p>
+      <pre id="err-detail"></pre>
+      <div class="actions">
+        <button id="retry" class="primary">Try again</button>
+        <button id="python" class="hidden">Get Python</button>
+        <button id="logs">Show log</button>
+      </div>
+    </section>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

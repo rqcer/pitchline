@@ -1,0 +1,11 @@
+.venv/
+.devdata/
+__pycache__/
+*.pyc
+desktop/node_modules/
+desktop/dist/
+desktop/build/icon.iconset/
+.DS_Store
+backend/bin/yt-dlp
+backend/bin/pitchline-asr
+backend/bin/pitchline-monitor
