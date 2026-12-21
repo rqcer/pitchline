@@ -19,6 +19,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import unicodedata
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -47,6 +48,8 @@ def configure(data_dir: str | Path) -> None:
 
 def helper_path() -> Path | None:
     """The compiled helper: shipped with the app (backend/bin), or built once into the data folder."""
+    if sys.platform != "darwin":  # Apple's Speech framework: macOS only (elsewhere Whisper times the words)
+        return None
     bundled = _BACKEND / "bin" / HELPER
     if bundled.is_file() and os.access(bundled, os.X_OK):
         return bundled

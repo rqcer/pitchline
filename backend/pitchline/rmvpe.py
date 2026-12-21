@@ -25,7 +25,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import sys
 import threading
 from pathlib import Path
 from typing import Callable
@@ -64,9 +63,9 @@ def model_path() -> Path:
     # Not configured (scripts, tests): the app's default models folder.
     models = os.environ.get("PITCHLINE_MODELS")
     if not models:
-        home = (Path.home() / "Library" / "Application Support" / "Pitchline" if sys.platform == "darwin"
-                else Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "pitchline")
-        models = str(home / "data" / "models")
+        from .config import default_home  # the same folder the app uses on this platform
+
+        models = str(default_home() / "data" / "models")
     return Path(models).expanduser() / "rmvpe" / SPEC["file"]
 
 

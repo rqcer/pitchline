@@ -1,10 +1,15 @@
 // Pure logic for the practice screen's "Hear yourself through" choice (the DOM lives in views/practice.js).
 
+// The browser and the engine run on the same computer, and the engine's native monitor exists only on macOS.
+// Generous on purpose: any of the three signals naming a Mac counts, so a Mac never loses Mac's jack.
+export const ON_MAC = typeof navigator === 'object' && navigator !== null
+  && [navigator.userAgentData?.platform, navigator.platform, navigator.userAgent].some((s) => /mac/i.test(s || ''));
+
 // 'jack': headphones in the mic's own jack (no delay; Pitchline adds only an echo).
 // 'mac': the engine's native monitor through the Mac's headphone jack. The old Web Audio 'app' choice was
-// too late to sing with, so a saved 'app' (or 'native') becomes 'mac'.
-export function normMonMode(saved) {
-  return saved === 'mac' || saved === 'app' || saved === 'native' ? 'mac' : 'jack';
+// too late to sing with, so a saved 'app' (or 'native') becomes 'mac'. Off a Mac (Windows), it's always 'jack'.
+export function normMonMode(saved, onMac = ON_MAC) {
+  return onMac && (saved === 'mac' || saved === 'app' || saved === 'native') ? 'mac' : 'jack';
 }
 
 export const SPEAKERS_MSG = 'Plug your headphones into the Mac’s headphone jack';

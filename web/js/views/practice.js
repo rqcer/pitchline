@@ -17,7 +17,7 @@ import { refineTake } from '../refine.js';
 import { SelfGuide } from '../selftune.js';
 import { liveAccuracy, scoreTake } from '../scoring.js';
 import { getMonitor, setMonitor, formatLatency, latencyDetail, watchMonitor } from '../monitor-native.js';
-import { forgetOutput, normMonMode, rememberOutput, startFailure, takeOutput, watchStep, SPEAKERS_MSG, SILENT_MSG } from '../monmode.js';
+import { forgetOutput, normMonMode, rememberOutput, ON_MAC, startFailure, takeOutput, watchStep, SPEAKERS_MSG, SILENT_MSG } from '../monmode.js';
 import { clear, coverFor, h, icon, modal, scoreColor, toast } from '../ui.js';
 import { Highway, Overview } from '../viz/highway.js';
 import { DisplayTrace, NeedleCents, ShownPitch } from '../viz/trace.js';
@@ -173,7 +173,10 @@ export async function mount(root, [songId]) {
   const monOpt = (mode, text, title) => h('button', { class: 'mon-opt', 'data-mode': mode, title, onclick: () => setMonMode(mode) }, text);
   const monModes = h('div', { class: 'mon-seg', role: 'group', 'aria-label': 'Hear yourself through' },
     monOpt('jack', 'Mic’s jack', 'Headphones plugged into your mic: you hear your voice there with no delay, and Pitchline adds only a soft echo'),
-    monOpt('mac', 'Mac’s jack', 'Headphones plugged into the Mac: Pitchline plays your voice with about 8 ms of delay, plus a soft echo'));
+    // The native monitor exists only on macOS; elsewhere (Windows) the mic's own jack is the only choice.
+    ...(ON_MAC ? [monOpt('mac', 'Mac’s jack', 'Headphones plugged into the Mac: Pitchline plays your voice with about 8 ms of delay, plus a soft echo')] : []));
+  monModes.hidden = !ON_MAC;
+  const DEFAULT_OUT = ON_MAC ? 'Mac default' : 'System default';
   const volRow = h('label', { class: 'mon-row', title: 'How loud Pitchline plays your voice (0 = off)' }, h('span', {}, 'Voice'), monVol);
   const renderMonMode = () => {
     for (const b of monModes.children) b.classList.toggle('on', b.dataset.mode === monMode);
@@ -181,14 +184,14 @@ export async function mount(root, [songId]) {
   };
   renderMonMode();
   let monTipShown = false;
-  const outSel = h('select', { class: 'select sm out-sel', 'aria-label': 'Output', title: 'Where Pitchline’s sound plays' }, h('option', { value: '' }, 'Mac default'));
+  const outSel = h('select', { class: 'select sm out-sel', 'aria-label': 'Output', title: 'Where Pitchline’s sound plays' }, h('option', { value: '' }, DEFAULT_OUT));
   let outList = [];
   let outDev = null; // the output in use: your choice, else the Mac's default (when the browser says)
   let micDev = null; // the mic you'll use, before it's on
   async function fillOutSel() {
     try {
       outList = await listDevices('audiooutput');
-      clear(outSel).append(h('option', { value: '' }, 'Mac default'), ...outList.map((d) => h('option', { value: d.deviceId }, d.label || 'Output')));
+      clear(outSel).append(h('option', { value: '' }, DEFAULT_OUT), ...outList.map((d) => h('option', { value: d.deviceId }, d.label || 'Output')));
       const cur = await findOutput(app.settings.output_device_id, app.settings.output_device_label);
       outSel.value = cur ? cur.deviceId : '';
       outDev = cur || await defaultDevice('audiooutput');
@@ -548,7 +551,9 @@ export async function mount(root, [songId]) {
     engine.setMonitor(micOn ? 1 : 0, echo, false); // jack: only the echo, never the dry voice
     monEcho.disabled = false;
     const elsewhere = !sim && !micFeedsHeadphones() && outDev?.label && micIdentity();
-    monNote.textContent = elsewhere ? `Music plays through ${outDev.label}. If your headphones are plugged in there, not into your mic, choose Mac’s jack.`
+    monNote.textContent = elsewhere ? (ON_MAC
+      ? `Music plays through ${outDev.label}. If your headphones are plugged in there, not into your mic, choose Mac’s jack.`
+      : `Music plays through ${outDev.label}. If your headphones are plugged in there, not into your mic, you’ll hear only Pitchline’s echo: plug them into your mic to hear yourself.`)
       : !micOn ? 'Your mic’s jack plays your voice with no delay. Pitchline adds a soft echo while the mic is on.'
         : echo > 0 ? 'Your mic’s jack plays your voice with no delay; Pitchline adds only the echo.'
           : 'You hear yourself through your mic’s headphone jack, with no delay.';

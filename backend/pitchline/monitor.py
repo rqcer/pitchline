@@ -19,6 +19,7 @@ import platform
 import queue
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -38,6 +39,8 @@ _build_lock = threading.Lock()
 def helper_path(data_dir: str | Path | None) -> Path | None:
     """The compiled helper: shipped with the app (backend/bin), or built once into the data folder (like
     wordsync's speech helper)."""
+    if sys.platform != "darwin":  # CoreAudio: macOS only (elsewhere you hear yourself through your mic's jack)
+        return None
     bundled = _BACKEND / "bin" / HELPER
     if bundled.is_file() and os.access(bundled, os.X_OK):
         return bundled
